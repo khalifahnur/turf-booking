@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Container from "@/components/GridContainer";
+import TournamentPoster from "@/components/TournamentPoster";
 import { pageMetadata } from "@/lib/seo";
 import { homepageJsonLd, jsonLdScript } from "@/lib/structured-data";
 
@@ -18,6 +19,8 @@ export default function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdScript(homepageJsonLd()) }}
       />
+      {/* Shown first, over the booking page, until the tournament day has passed. */}
+      <TournamentPoster />
       <Container />
     </>
   );
