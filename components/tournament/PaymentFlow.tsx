@@ -9,22 +9,16 @@ import { PHONE_DISPLAY, PHONE_TEL } from "@/lib/site";
 
 interface PaymentFlowProps {
   reference: string;
-  /** Who is being registered, e.g. the academy's name. */
   name: string;
   total: number;
   phoneLabel: string;
-  /** What the team has booked, one line each ("U10", "U15"), shown once paid. */
   places: string[];
-  /** How long the team's place is held while it pays. */
   holdMinutes: number;
   onTryAgain: () => void;
   onRegisterAnother: () => void;
 }
 
-/** Waits for the M-Pesa payment and says how it went. Mirrors the camp's flow. */
 export default function PaymentFlow(props: PaymentFlowProps) {
-  // Wait a little longer than the place is held, so that when this says the payment
-  // failed the place is free again and the team can register at once.
   const { status } = usePaymentWebSocket(props.reference, (props.holdMinutes * 60 + 15) * 1000);
   const outcome = status === "Completed" ? "success" : status === "Failed" ? "failed" : "waiting";
   const headingRef = useRef<HTMLHeadingElement>(null);

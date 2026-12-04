@@ -7,7 +7,7 @@ export const ORG_NAME = "St. Sebastian Sports Academy";
 
 export const PHONE_DISPLAY = "+254712633130";
 export const PHONE_TEL = "tel:+254712633130";
-export const EMAIL = "karena@stsebastiansportsacademy.com";
+export const EMAIL = "sssa@stsebastiansportsacademy.com";
 
 export const DIRECTIONS_URL = "https://maps.app.goo.gl/XjfyKBvQyhBifDBCA?g_st=ac";
 

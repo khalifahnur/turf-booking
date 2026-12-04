@@ -12,7 +12,7 @@ import { PHONE_DISPLAY, PHONE_TEL } from "@/lib/site";
 // the poster, replace the file, its size and its text here, and the last day it
 // is shown.
 const POSTER = {
-  src: "/assets/jamhuri-day-tournament.jpg",
+  src: "/assets/jamhuri-day-tournament.png",
   width: 1080,
   height: 1447,
   alt: "K-Arena presents the Jamhuri Day Tournament for adults on 12th December from 6:00 PM at K-Arena Turf Grounds. Registration fee Ksh 2000. For info call +254 712 633 130. Powered by StadiPass.",

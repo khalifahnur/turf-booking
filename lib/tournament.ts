@@ -1,59 +1,37 @@
 import { EMAIL } from "@/lib/site";
 import { formatKes, nameProblem } from "@/lib/camp";
 
-// The K-Arena tournament (youth U10 and U15, and adults) and registration at the St. Sebastian
-// Sports Academy, as the pages and the admin dashboard see them. The booking API
-// decides the fees, how many teams a category takes and who gets a place; the
-// numbers on the page come from it (GET /tournament), so this file can only ever
-// have wording that is out of date, never a price or a limit that is.
 
-/**
- * Identifies the rules text below. It is sent with the registration and the
- * server refuses any other value, so agreement is only ever recorded against the
- * wording that was actually shown. Change it together with the rules and with
- * RulesVersion in the Go API (internal/registration/registration.go).
- */
 export const TOURNAMENT_RULES_VERSION = "tournament-2026-v4";
 
 export const TOURNAMENT_NAME = "K-Arena Tournament";
 
 export type TournamentCategoryId = "u10" | "u15" | "adults";
 
-/** The tournament has a youth division (U10 and U15) and an adult one. */
 export type TournamentGroup = "youth" | "adults";
 
-/** How many places of one category are taken. */
 export interface TournamentSlot {
   id: TournamentCategoryId;
   label: string;
   group: TournamentGroup;
-  /** Every team the category takes. */
   capacity: number;
-  /** Places among them already taken by teams registered directly with the organisers, not sold here. */
   reserved: number;
-  /** Teams that have paid. */
   paid: number;
-  /** Teams holding a place while their M-Pesa prompt may still be answered. */
   held: number;
-  /** Places a new team can still get. */
   left: number;
 }
 
-/** What the API says today, used only until it has answered. */
 export const DEFAULT_CATEGORIES: TournamentSlot[] = [
   { id: "u10", label: "U10", group: "youth", capacity: 4, reserved: 1, paid: 0, held: 0, left: 3 },
   { id: "u15", label: "U15", group: "youth", capacity: 4, reserved: 1, paid: 0, held: 0, left: 3 },
   { id: "adults", label: "Adults", group: "adults", capacity: 6, reserved: 1, paid: 0, held: 0, left: 5 },
 ];
 
-/** GET /tournament: the fee, the limits the form applies and the places left. */
 export interface TournamentInfo {
-  /** What each category a team enters costs, in KSh. */
   feePerCategory: number;
   minPlayers: number;
   maxPlayers: number;
   rulesVersion: string;
-  /** How long a team that is paying keeps its place, in minutes. */
   holdMinutes: number;
   categories: TournamentSlot[];
 }
@@ -210,13 +188,10 @@ export function ageOn(dateOfBirth: string, today: string): number | null {
   return age >= 0 ? age : null;
 }
 
-// ---- form validation (the server repeats every one of these checks) ------------
-
 export function academyNameError(raw: string): string | undefined {
   return nameProblem(raw, "name of your academy or club");
 }
 
-/** `raw` is what is typed into the box: digits only. */
 export function playersError(raw: string, min: number, max: number): string | undefined {
   if (!raw) return "Enter the total number of players";
   const n = Number(raw);
@@ -224,28 +199,22 @@ export function playersError(raw: string, min: number, max: number): string | un
   return undefined;
 }
 
-// ---- the rules -----------------------------------------------------------------
 
 export interface Rule {
   title: string;
   body: string;
 }
 
-/** "U10 takes 4 teams (1 already taken), U15 takes 4 (1 already taken), Adults takes 6 (1 already taken)" */
 function placesSentence(categories: TournamentSlot[]): string {
   return categories
     .map((c) => {
-      const taken = c.reserved > 0 ? ` (${c.reserved} already taken by ${c.reserved === 1 ? "a team" : "teams"} registered directly with the organisers)` : "";
+      const taken = c.reserved > 0 ? ` (${c.reserved} already taken by St. Sebastian Sports Academy)` : "";
       return `${c.label} takes ${c.capacity} teams${taken}`;
     })
     .join("; ");
 }
 
-/**
- * The tournament rules, written around the numbers the API reports so they can
- * never disagree with what the form enforces. Change the wording together with
- * TOURNAMENT_RULES_VERSION (here and in the Go API).
- */
+
 export function tournamentRules(
   info: Pick<TournamentInfo, "feePerCategory" | "minPlayers" | "maxPlayers" | "holdMinutes" | "categories">,
 ): Rule[] {
