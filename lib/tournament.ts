@@ -254,7 +254,7 @@ export function tournamentRules(
     },
     {
       title: "Photos and videos",
-      body: `We may take photos and videos at the tournament to share on K-Arena's channels. If you would rather your team is not included, email ${EMAIL} before the tournament starts.`,
+      body: `We may take photos and videos at the tournament to share on K-Arena's and Whizmo social channels. If you would rather your team is not included, email ${EMAIL} before the tournament starts.`,
     },
     {
       title: "Your details",
