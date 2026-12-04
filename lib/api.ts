@@ -49,10 +49,23 @@ export const fetchQuote = async (payload: QuotePayload): Promise<Quote> => {
 
 // Goes through our own Next.js route, which checks the admin session and holds
 // the API key. The Go API refuses this request from a browser.
+/**
+ * The Go API lists records either as {key: [...]} (now) or as a bare array (older
+ * versions), so the dashboard works whichever it is running against. Anything
+ * else is an error rather than an empty list: nothing is shown as "no bookings"
+ * because of a response this page did not understand.
+ */
+export function listFrom<T>(body: unknown, key: string): T[] {
+  if (Array.isArray(body)) return body as T[];
+  const list = (body as Record<string, unknown> | null)?.[key];
+  if (Array.isArray(list)) return list as T[];
+  throw new Error(`Unexpected response: no "${key}" list`);
+}
+
 export const fetchBookingsAdmin = async () => {
   const res = await fetch("/api/admin/bookings", { cache: "no-store" });
   if (!res.ok) throw new Error("Failed to fetch slots");
-  return res.json();
+  return listFrom<Record<string, unknown>>(await res.json(), "bookings");
 };
 
 // The Go API answers a refusal with a short plain-text sentence written for the
@@ -139,7 +152,7 @@ export const registerCamp = async (
 export const fetchCampRegistrationsAdmin = async (): Promise<CampRegistrationRecord[]> => {
   const res = await fetch("/api/admin/camp-registrations", { cache: "no-store" });
   if (!res.ok) throw new Error("Failed to fetch camp registrations");
-  return res.json();
+  return listFrom<CampRegistrationRecord>(await res.json(), "registrations");
 };
 
 // The member list is kept by the admin. Like the other admin calls these go
