@@ -134,3 +134,49 @@ export async function proxyAdminWrite(
     return NextResponse.json({ message: failureMessage }, { status: 502 });
   }
 }
+
+/**
+ * Like proxyAdminGet, for an endpoint that answers with a file (the bookings CSV).
+ * The file is passed on as it is, with the headers the browser needs to save it.
+ * A refusal the Go API wrote for the admin to read (a range that is too large,
+ * say) comes back as {message} with its status.
+ */
+export async function proxyAdminDownload(req: NextRequest, path: string, failureMessage: string) {
+  const denied = await requireAdmin(req);
+  if (denied) return denied;
+
+  const config = upstreamConfig(path);
+  if (config instanceof NextResponse) return config;
+
+  const noStore = { "Cache-Control": "no-store" };
+  try {
+    const upstream = await fetch(`${config.base}${path}`, {
+      headers: { Authorization: `Bearer ${config.key}` },
+      cache: "no-store",
+      signal: AbortSignal.timeout(25_000),
+    });
+    if (upstream.ok) {
+      const headers: Record<string, string> = {
+        ...noStore,
+        "Content-Type": upstream.headers.get("content-type") ?? "text/csv; charset=utf-8",
+        "X-Content-Type-Options": "nosniff",
+      };
+      for (const name of ["content-disposition", "x-row-count"]) {
+        const value = upstream.headers.get(name);
+        if (value) headers[name] = value;
+      }
+      return new NextResponse(upstream.body, { status: 200, headers });
+    }
+    if (upstream.headers.get("x-user-message") === "1") {
+      const text = (await upstream.text()).trim();
+      if (text && text.length <= 300 && !text.startsWith("<")) {
+        return NextResponse.json({ message: text }, { status: upstream.status, headers: noStore });
+      }
+    }
+    console.error(`Admin ${path} upstream returned ${upstream.status}`);
+    return NextResponse.json({ message: failureMessage }, { status: 502, headers: noStore });
+  } catch (err) {
+    console.error(`Admin ${path} upstream error:`, err);
+    return NextResponse.json({ message: failureMessage }, { status: 502, headers: noStore });
+  }
+}

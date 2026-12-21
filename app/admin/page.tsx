@@ -12,6 +12,7 @@ import CampRegistrationsPanel from "@/components/admin/CampRegistrationsPanel";
 import MembersPanel from "@/components/admin/MembersPanel";
 import BlocksPanel from "@/components/admin/BlocksPanel";
 import TournamentPanel from "@/components/admin/TournamentPanel";
+import BookingsExport from "@/components/admin/BookingsExport";
 import AcademyPanel from "@/components/admin/AcademyPanel";
 
 function formatDate(raw: string) {
@@ -530,6 +531,8 @@ export default function AdminDashboard() {
             accent="#E10600"
           />
         </div>
+
+        <BookingsExport />
 
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4">
           <div className="flex items-center gap-1.5 p-1 bg-white border border-[#121e34]/10 rounded-xl shadow-sm">

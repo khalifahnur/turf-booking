@@ -171,6 +171,32 @@ async function adminError(res: Response, fallback: string): Promise<Error> {
   return new Error(fallback);
 }
 
+export interface BookingsExport {
+  blob: Blob;
+  filename: string;
+  rows: number;
+}
+
+/**
+ * Asks for the bookings of a range of session dates as a CSV file. `from` and
+ * `to` are YYYY-MM-DD, either may be ""; `paidOnly` leaves out bookings that are
+ * still waiting for their payment.
+ */
+export const downloadBookingsCsv = async (from: string, to: string, paidOnly: boolean): Promise<BookingsExport> => {
+  const query = new URLSearchParams();
+  if (from) query.set("from", from);
+  if (to) query.set("to", to);
+  if (paidOnly) query.set("paid", "1");
+  const res = await fetch(`/api/admin/bookings/export?${query}`, { cache: "no-store" });
+  if (!res.ok) throw await adminError(res, "Failed to export the bookings");
+  const named = /filename="([^"]+)"/.exec(res.headers.get("content-disposition") ?? "");
+  return {
+    blob: await res.blob(),
+    filename: named?.[1] ?? "bookings.csv",
+    rows: Number(res.headers.get("x-row-count") ?? 0),
+  };
+};
+
 export const fetchMembersAdmin = async (): Promise<MemberList> => {
   const res = await fetch("/api/admin/members", { cache: "no-store" });
   if (!res.ok) throw await adminError(res, "Failed to load the members");
